@@ -29,6 +29,7 @@ import {
   mapRybbitError,
   MAX_CONVERSION_PAGES,
   MAX_HOSTNAMES,
+  NO_GOALS_NOTE,
   ORGANIC_DEFINITION,
   ORGANIC_FILTER,
   REFERRER_DEFINITION,
@@ -68,7 +69,13 @@ async function runReport(input: {
     siteId: AnalyticsKeyConnection["siteId"],
     range: RybbitRange,
     end: number,
-  ) => Promise<{ rows: ReportRow[]; totalRows: number; warnings?: string[] }>;
+  ) => Promise<{
+    rows: ReportRow[];
+    totalRows: number;
+    warnings?: string[];
+    /** Replaces the report's definition. */
+    definition?: string;
+  }>;
 }) {
   const connection = await requireKeyConnection(
     input.projectId,
@@ -80,7 +87,7 @@ async function runReport(input: {
   const end = page.offset + page.limit;
   try {
     const client = await RybbitService.clientFor(connection);
-    const { rows, totalRows, warnings } = await input.read(
+    const { rows, totalRows, warnings, definition } = await input.read(
       client,
       connection.siteId,
       { ...dateRange.resolvedDateRange, timeZone },
@@ -96,7 +103,7 @@ async function runReport(input: {
       breakdown: input.breakdown,
       dimensions: input.dimensions,
       metrics: input.metrics,
-      definition: input.definition,
+      definition: definition ?? input.definition,
       rows: rows.slice(page.offset, end),
       totalRowCount: totalRows,
     });
@@ -269,6 +276,8 @@ async function getConversions(
     ].join(" "),
     async read(client, siteId, range) {
       const siteGoals = await client.goals(siteId, { range, filters });
+      if (siteGoals.length === 0)
+        return { rows: [], totalRows: 0, definition: NO_GOALS_NOTE };
       if (!byPage) {
         const rows = siteGoals.map(goalRow);
         rows.sort((a, b) => b.conversions - a.conversions);

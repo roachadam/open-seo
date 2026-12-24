@@ -288,6 +288,15 @@ describe("RybbitReportingService", () => {
     expect(mocks.fetch.mock.calls.length).toBeLessThanOrEqual(50);
   });
 
+  it("says how to get conversions when the site has no goals", async () => {
+    answer(() => ({ data: [], meta: { totalPages: 0 } }));
+
+    const result = await RybbitReportingService.getConversions(page);
+
+    expect(result.rows).toEqual([]);
+    expect(result.definition).toContain("This site has no goals.");
+  });
+
   it("doesn't read landing pages when no goal was completed", async () => {
     answer(() => goals(0));
 

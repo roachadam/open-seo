@@ -38,7 +38,7 @@ With [OpenSEO MCP](/docs/mcp) connected, your agent reads Rybbit through the sam
 - **Organic overview:** sessions, users, pageviews, pages per session, bounce rate and session length against the period before, with a daily or weekly trend. Weeks start on Sunday.
 - **Organic landing pages:** the pages search visitors land on, with their sessions, bounce rate and time on page.
 - **Traffic acquisition:** sessions by channel, by referring domain, or by campaign.
-- **Conversions:** your Rybbit goals, with the sessions that completed each and the conversion rate, from organic search or every channel. Your agent can also split goals by landing page, for up to 20 pages with the most sessions.
+- **Conversions:** your Rybbit goals, with the sessions that completed each and the conversion rate, from organic search or every channel. Your agent can also split goals by landing page, for up to 20 pages with the most sessions. If the site has no goals yet, create one in Rybbit from a page or custom event.
 - **Search opportunities:** pages ranking 4th to 20th in Search Console, joined with their organic traffic in Rybbit and ranked by how much they're worth improving.
 
 Google Analytics' ecommerce, site search, audience and measurement health reports have no Rybbit version.

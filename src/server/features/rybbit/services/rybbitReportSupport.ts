@@ -19,6 +19,8 @@ export const CAMPAIGN_DEFINITION =
   "Rybbit counts a session under its first UTM campaign. Sessions without a campaign aren't listed.";
 export const CONVERSIONS_DEFINITION =
   "Rybbit's goals: the pages, custom events and interactions set up as goals for the site. Conversions are the sessions that completed a goal, and the conversion rate is their share of the sessions counted.";
+export const NO_GOALS_NOTE =
+  "This site has no goals. Create one in Rybbit from a page or custom event to see conversions here.";
 
 export const ORGANIC_FILTER: RybbitFilter = {
   parameter: "channel",
