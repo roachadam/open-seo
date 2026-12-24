@@ -48,7 +48,6 @@ Google Analytics' ecommerce, site search, audience and measurement health report
 - **"Rybbit rejected this key"** means the key is wrong or was deleted, is missing the `analytics:read` scope, or your self-hosted Rybbit is older than 2.9. Create a new key, or update Rybbit.
 - **"This key can't see any Rybbit sites"** means the key's organization has no sites, or a personal key's user can't view any. Use a key from the organization that owns the site.
 - **"OpenSEO can't reach that address"** means the self-hosted address isn't a public https address.
-- **"This OpenSEO install can connect Rybbit Cloud only"** appears on the Docker edition of OpenSEO, which can't reach a self-hosted Rybbit. Connect a Rybbit Cloud site instead.
 
 If the connection works but your agent can't read conversions, the key is missing the `goals:read` scope.
 

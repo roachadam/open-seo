@@ -43,7 +43,7 @@ Written for each provider:
    - The client's `ANALYTICS_PROVIDERS` (name, logo, change and disconnect actions, and the connection query to refresh) and `PROVIDER_CARDS`.
 3. **Write the client, reports and connect service**, mapping errors with `mapApiKeyProviderError`. Refuse an option the provider can't support with `OptionUnsupported` instead of ignoring it.
 4. **Test at the entry points:** report queries and paging, error mapping, connecting (key encrypted, nothing saved on failure), and one MCP tool dispatching to the provider. Follow the Testing section of `AGENTS.md`.
-5. **Update the Every App config, Docker and docs.** If the Every App gateway offers the provider as a capability, declare it in `everyapp.config.ts`. If it doesn't, leave it out, since a deploy refuses a capability the gateway doesn't know, and pass `gatewaySettings={null}` to `ApiKeyConnectionCard` (Rybbit is the reference). Say in the docs page whether the Docker edition can reach self-hosted instances (it can't: its gateway carries crawler GETs only).
+5. **Update the Every App config, Docker and docs.** If the Every App gateway offers the provider as a capability, declare it in `everyapp.config.ts`. If it doesn't, leave it out, since a deploy refuses a capability the gateway doesn't know, and pass `gatewaySettings={null}` to `ApiKeyConnectionCard` (Rybbit is the reference). The Docker edition reaches self-hosted instances through its crawl gateway, which carries GETs and small JSON POSTs with the key.
 6. **Prove it with a real account.** Run all four MCP tools against a real site, then compare the totals with the provider's own dashboard or API.
 
 Adding a provider adds no MCP tools, so it needs no plugin version bump.
