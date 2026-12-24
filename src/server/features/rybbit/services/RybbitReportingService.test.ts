@@ -149,13 +149,18 @@ describe("RybbitReportingService", () => {
       sessions: 0,
       users: 0,
       pageviews: 0,
-      pages_per_session: null,
+      pages_per_session: 0,
       bounce_rate: 0,
-      session_duration: null,
+      session_duration: 0,
     };
     answer((url) => {
       if (url.pathname.endsWith("/time-series"))
-        return { data: [{ time: "2026-11-01 00:00:00", ...totals }] };
+        return {
+          data: [
+            { time: "2026-11-01 00:00:00", ...totals },
+            { time: "2026-11-08 00:00:00", ...empty },
+          ],
+        };
       return {
         data:
           url.searchParams.get("start_date") === "2026-11-01" ? totals : empty,
@@ -175,9 +180,18 @@ describe("RybbitReportingService", () => {
       bounceRate: 0.25,
       avgSessionDuration: 60,
     });
-    expect(result.previous).toMatchObject({ sessions: 0, bounceRate: null });
+    // Rybbit's series fills an empty period with zero averages.
+    expect(result.previous).toEqual({
+      sessions: 0,
+      users: 0,
+      pageviews: 0,
+      pagesPerSession: null,
+      bounceRate: null,
+      avgSessionDuration: null,
+    });
     expect(result.trend).toEqual([
       { weekStart: "2026-11-01", ...result.current },
+      { weekStart: "2026-11-08", ...result.previous },
     ]);
     const series = mocks.fetch.mock.calls.find(([url]) =>
       url.includes("time-series"),
@@ -221,7 +235,7 @@ describe("RybbitReportingService", () => {
   it("splits goals by landing page, leaving out pages that completed none", async () => {
     answer((url, filters) => {
       if (url.pathname.endsWith("/goals"))
-        return goals(filters.includes("entry_page=/a") ? 4 : 0);
+        return goals(filters.includes("entry_page=/b") ? 0 : 4);
       return url.searchParams.get("parameter") === "hostname"
         ? metric([["example.com", 9]])
         : metric(
@@ -251,6 +265,39 @@ describe("RybbitReportingService", () => {
       },
     ]);
     expect(result.warnings).toContain("landing_pages_truncated");
+  });
+
+  it("keeps goals by landing page inside Rybbit Cloud's burst limit", async () => {
+    const [goal] = goals(4).data;
+    answer((url) => {
+      if (url.pathname.endsWith("/goals"))
+        return {
+          data: Array.from({ length: 100 }, () => goal),
+          meta: { totalPages: 3 },
+        };
+      return url.searchParams.get("parameter") === "hostname"
+        ? metric(Array.from({ length: 10 }, (_, i) => [`h${i}.com`, 9]))
+        : metric(Array.from({ length: 20 }, (_, i) => [`/${i}`, 5]));
+    });
+
+    await RybbitReportingService.getConversions({
+      ...page,
+      breakdown: "event_and_landing_page",
+    });
+
+    expect(mocks.fetch.mock.calls.length).toBeLessThanOrEqual(50);
+  });
+
+  it("doesn't read landing pages when no goal was completed", async () => {
+    answer(() => goals(0));
+
+    const result = await RybbitReportingService.getConversions({
+      ...page,
+      breakdown: "event_and_landing_page",
+    });
+
+    expect(result).toMatchObject({ rows: [], warnings: [] });
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
   });
 
   it.each([

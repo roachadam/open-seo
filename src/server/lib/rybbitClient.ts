@@ -7,7 +7,7 @@ import { RYBBIT_CLOUD_HOST } from "@/shared/analytics";
 const PROVIDER_NAME = "Rybbit";
 
 // The most goals Rybbit returns per page, and the pages one report reads.
-const GOALS_PAGE_SIZE = 100;
+export const GOALS_PAGE_SIZE = 100;
 const MAX_GOAL_PAGES = 10;
 
 const organizationsSchema = z.array(

@@ -27,7 +27,8 @@ export const ORGANIC_FILTER: RybbitFilter = {
 // A site tracked on more hostnames than this is read on its busiest ones.
 export const MAX_HOSTNAMES = 10;
 // Rybbit has no goals-by-page report, so goals are read once per landing page,
-// for its busiest ones. Rybbit Cloud allows bursts of 50 requests.
+// for its busiest ones. Rybbit Cloud allows bursts of 50 requests, so a site
+// whose goals take several requests is read on fewer pages.
 export const MAX_CONVERSION_PAGES = 20;
 
 export const SESSION_METRICS = [
@@ -68,14 +69,15 @@ function percentToRatio(value: number | null | undefined): number | null {
 }
 
 export function sessionMetrics(row: RybbitOverview): ReportRow {
+  // A day with no sessions has no averages; Rybbit's series says 0.
+  const empty = row.sessions === 0;
   return {
     sessions: row.sessions,
     users: row.users,
     pageviews: row.pageviews,
-    pagesPerSession: row.pages_per_session,
-    // A day with no sessions has no bounce rate; Rybbit's series says 0.
-    bounceRate: row.sessions === 0 ? null : percentToRatio(row.bounce_rate),
-    avgSessionDuration: row.session_duration,
+    pagesPerSession: empty ? null : row.pages_per_session,
+    bounceRate: empty ? null : percentToRatio(row.bounce_rate),
+    avgSessionDuration: empty ? null : row.session_duration,
   };
 }
 

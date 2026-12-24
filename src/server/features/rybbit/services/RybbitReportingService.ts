@@ -35,7 +35,11 @@ import {
   SESSION_METRICS,
   sessionMetrics,
 } from "@/server/features/rybbit/services/rybbitReportSupport";
-import type { RybbitFilter, RybbitRange } from "@/server/lib/rybbitClient";
+import {
+  GOALS_PAGE_SIZE,
+  type RybbitFilter,
+  type RybbitRange,
+} from "@/server/lib/rybbitClient";
 import { AnalyticsProvider } from "@/shared/analytics";
 
 // Reports over Rybbit's stats API. Rybbit filters any report by channel and
@@ -258,24 +262,27 @@ async function getConversions(
       CONVERSIONS_DEFINITION,
       ...(byPage
         ? [
-            `Goals are read for the ${MAX_CONVERSION_PAGES} landing pages with the most sessions, and only completed goals are listed.`,
+            `Goals are read for up to ${MAX_CONVERSION_PAGES} landing pages with the most sessions, and only completed goals are listed.`,
           ]
         : []),
       ...(channel === "organic_search" ? [ORGANIC_DEFINITION] : []),
     ].join(" "),
     async read(client, siteId, range) {
+      const siteGoals = await client.goals(siteId, { range, filters });
       if (!byPage) {
-        const goals = await client.goals(siteId, { range, filters });
-        const rows = goals.map(goalRow);
+        const rows = siteGoals.map(goalRow);
         rows.sort((a, b) => b.conversions - a.conversions);
         return { rows, totalRows: rows.length };
       }
+      if (!siteGoals.some((goal) => goal.total_conversions > 0))
+        return { rows: [], totalRows: 0 };
+      const requestsPerPage = Math.ceil(siteGoals.length / GOALS_PAGE_SIZE);
       const pages = await readLandingPages(
         client,
         siteId,
         range,
         filters,
-        MAX_CONVERSION_PAGES,
+        Math.floor(MAX_CONVERSION_PAGES / requestsPerPage),
       );
       const perPage = await Promise.all(
         pages.rows.map(async ({ hostName, landingPage }) => {
